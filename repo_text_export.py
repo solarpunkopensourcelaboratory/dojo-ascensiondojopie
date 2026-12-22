@@ -10,9 +10,12 @@ IGNORE_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
 IGNORE_FILES = {".DS_Store", "Thumbs.db"}
 
 
-def iter_repo_files(root: Path):
+def iter_repo_files(root: Path, excluded_paths=()):
+    excluded_paths = {Path(path).resolve() for path in excluded_paths}
     for path in sorted(root.rglob("*")):
         if not path.is_file():
+            continue
+        if path.resolve() in excluded_paths:
             continue
         rel = path.relative_to(root)
         parts = rel.parts
@@ -32,7 +35,7 @@ def generate_repo_text_bundle(root: Path, output_path: Path) -> Path:
     output_path = output_path.resolve()
 
     lines = []
-    for path in iter_repo_files(root):
+    for path in iter_repo_files(root, excluded_paths=(output_path,)):
         rel = path.relative_to(root)
         lines.append(f"===== {rel} =====")
         try:
