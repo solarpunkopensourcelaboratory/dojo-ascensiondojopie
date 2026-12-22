@@ -25,23 +25,17 @@ Code is not syntax—it's a framework for thinking about systems. By mastering t
 
 ---
 Frontends and clients
-The Dojo Ascension repo defines a data and logic layer for a learning game:
 
-Missions are stored as JSON (missions.json and missions/*.json).
+The current supported client is the Python terminal experience,
+`dojo_classroom.py`. Missions live in `missions/missionNN.json` and the
+canonical `missions/missions.json` index must contain exact copies of those
+records.
 
-Player progress and journal entries are stored as JSON save files.
-
-The current client is a terminal / VS Code experience written in Python.
-
-We explicitly invite other frontends (RPG, web, mobile, etc.) that:
-
-Consume the same mission schema and skill / honor model.
-
-Preserve the educational intent of each mission.
-
-Respect the project license (see LICENSE).
-
-If you are building a new frontend (for example, an RPG Maker version), open an issue to coordinate on data formats and progression so we stay interoperable.
+The planned product direction is **The Stagecraft Code Dojo**, a browser-first
+narrative RPG for theatre actors, stage managers, and indie theatre makers.
+The initial slice is planned around three theatre-workflow missions; browser
+implementation has not started. The separate Git Time-Chronicle concept is
+parked in [BACKLOG_GIT_CHRONICLE.md](BACKLOG_GIT_CHRONICLE.md).
 ---
 
 *Use in fundraisers and ethical businesses*
@@ -257,22 +251,37 @@ python dojo_classroom.py
 
 ### Data-Driven Missions
 
-Missions are stored in `missions.json` as pure data:
+Missions are stored as flat v1 JSON records in `missions/missionNN.json` and
+indexed by `missions/missions.json`. The index records must exactly match the
+individual files. These are the canonical v1 keys:
 
 ```json
 {
   "id": "git_system_grounding",
   "number": 1,
   "title": "System Grounding",
+  "skill": "git",
+  "tag": "Git",
   "philosophy": "Like Tai Chi...",
   "economics": "Infrastructure is...",
-  "tech_concept": "The terminal...",
+  "techconcept": "The terminal...",
+  "lesson": "Learn to inspect your environment.",
   "challenge": "Type the command to clone a repository.",
   "answer": "git clone",
-  "skill": "git",
-  "honor_base": 20
+  "answertype": "contains",
+  "hint": "Start with the command name.",
+  "honorreward": 20,
+  "bonusfirsttry": 5
 }
 ```
+
+The v1 schema uses the exact flat key names shown above. `answer` may be a
+string or a list of accepted strings; `answertype` is `exact` or `contains`.
+Optional additive v2 fields may later include `schema_version`, Four-Stage
+scaffolding metadata, bilingual/i18n-ready strings, an optional Uta Hagen
+prompt toggle, and sponsor attribution credit. These v2 extensions are not
+required by the current terminal client or validator; legacy v1 missions
+remain supported.
 
 This means:
 - ✅ **Non-programmers can contribute missions** (educators, subject-matter experts)
@@ -282,8 +291,9 @@ This means:
 
 ### Engine Architecture
 
-- `dojo_classroom.py` — Main game loop, mission loading, player management (v5.0 Dynamic Engine)
-- `missions.json` — All mission data (externalized, data-driven)
+- `dojo_classroom.py` — Canonical terminal entry point, mission loading, and player management
+- `missions/missionNN.json` and `missions/missions.json` — v1 mission records and canonical index
+- `archive/dojo.py` — Deprecated historical prototype; not an entry point
 - `~/.dojo_save.json` — Player progress (persistent)
 - `~/.dojo_journal_data.json` — Reflection entries (persistent)
 
@@ -303,7 +313,7 @@ This means:
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. Quick start:
 
 1. Fork the repo
-2. Add your mission(s) to `missions.json`
+2. Add the same mission record to `missions/missionNN.json` and `missions/missions.json`
 3. Test locally
 4. Submit a pull request
 
@@ -324,6 +334,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. Quick start:
 - ✅ Persistent saves (JSON)
 - 🔜 Mission packs (Journalism, Genealogy, Governance)
 - 🔜 Classroom mode (instructor dashboard)
+
+**Manual launch-preparation reminder:** Update the GitHub repository About
+description from “python/linux” to the approved project description in the
+GitHub UI; repository settings are not changed by this codebase.
 
 ---
 

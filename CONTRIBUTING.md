@@ -4,6 +4,11 @@ Welcome, fellow cultivator of code and community. Whether you're a beginner lear
 
 **Dojo Ascension v5.0** is built on the belief that code is not syntax—it's a framework for thinking about systems. We welcome contributions that expand the curriculum, improve the engine, and strengthen the community.
 
+The planned next product direction is **The Stagecraft Code Dojo**, a
+browser-first theatre-workflow learning RPG. The Git Time-Chronicle concept is
+parked in [BACKLOG_GIT_CHRONICLE.md](BACKLOG_GIT_CHRONICLE.md); it is not part
+of the active work.
+
 ---
 
 ## 🎯 How You Can Contribute
@@ -45,76 +50,60 @@ Non-programmers and subject-matter experts are welcome here. If you understand a
 
 ### The Mission JSON Format
 
-All missions live in `missions.json`. To add a new mission, add a JSON object to the `"missions"` array.
+The canonical terminal client is `dojo_classroom.py`. Individual mission files
+(`missions/missionNN.json`) are the source records; `missions/missions.json`
+is the canonical index and must contain exact copies of all individual records.
+When adding or changing a mission, update both locations and run the validator.
 
-#### Minimal Example
+#### Required v1 Flat Keys
+
+Every v1 mission uses these exact keys:
+
+| Key | Type | Purpose |
+|-----|------|---------|
+| `id` | string | Stable identifier; do not change after release. |
+| `number` | integer | Curriculum sequence number. |
+| `title` | string | Short mission title. |
+| `skill` | string | Competency tracked by the client. |
+| `tag` | string | Topic label. |
+| `philosophy` | string | Cross-disciplinary anchor. |
+| `economics` | string | Resource, infrastructure, or governance connection. |
+| `techconcept` | string | Technical concept explanation. |
+| `lesson` | string | Learner-facing lesson text. |
+| `challenge` | string | Prompt to answer. |
+| `hint` | string | Hint text. |
+| `answer` | string or non-empty list of strings | Accepted answer or alternatives. |
+| `answertype` | `exact` or `contains` | Case-insensitive answer matching mode. |
+| `honorreward` | integer | Honor for first completion. |
+| `bonusfirsttry` | integer | Additional honor for first-attempt success. |
+
+#### Complete v1 Example
 
 ```json
 {
   "id": "git_remote_collaboration",
   "number": 11,
   "title": "Remote Collaboration with Git",
-  "philosophy": "Your philosophy anchor here.",
-  "economics": "Your economic parallel here.",
-  "tech_concept": "The actual technical explanation.",
-  "challenge": "The question or task prompt.",
-  "answer": "git push origin main",
   "skill": "git",
-  "honor_base": 20
+  "tag": "Git",
+  "philosophy": "Collaboration depends on shared, visible work.",
+  "economics": "A shared repository reduces duplicated effort.",
+  "techconcept": "Git remotes identify repositories hosted elsewhere.",
+  "lesson": "A remote lets collaborators exchange committed work.",
+  "challenge": "Name the command used to clone a repository.",
+  "hint": "It begins with the version-control tool's name.",
+  "answer": ["git clone"],
+  "answertype": "contains",
+  "honorreward": 20,
+  "bonusfirsttry": 5
 }
 ```
 
-#### Full Schema Documentation
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | ✅ Yes | **Stable identifier** — never changes. Format: `lowercase_with_underscores`. Example: `python_list_comprehension`, `json_parsing_api_response` |
-| `number` | integer | ✅ Yes | Sequence number in curriculum. Can be 1-100+. If you add mission 11, use `11`. |
-| `title` | string | ✅ Yes | Mission title. Keep it under 50 characters. Example: `"APIs & HTTP"` |
-| `philosophy` | string | ✅ Yes | Cross-disciplinary anchor (martial arts, theatre, economics, activism, history). 2-4 sentences. This is where you connect code to the human world. |
-| `economics` | string | ✅ Yes | How this concept relates to resource management, infrastructure, governance, or markets. 2-3 sentences. |
-| `tech_concept` | string | ✅ Yes | The actual technical explanation without jargon. Show a brief code example if helpful. |
-| `challenge` | string | ✅ Yes | The question or prompt the learner will answer. Can be a question, instruction, or scenario. |
-| `answer` | string | ✅ Yes | The expected answer (case-insensitive, whitespace-flexible). Can be partial match (e.g., user types "def" and we check if "def" is in their input). |
-| `skill` | string | ✅ Yes | Domain this teaches: `python`, `git`, `json`, `architecture`, `review`, or another lowercase domain name |
-| `honor_base` | integer | ✅ Yes | Base honor points (typically 15-30). Harder missions earn more. |
-| `hint` | string | ⚠️ Optional | A helpful hint revealed after 3 failed attempts. |
-| `learning_level` | string | ⚠️ Optional | Cognitive complexity: `recall`, `application`, `analysis`, or `reflection`. Helps learners understand progression. |
-
-#### Real Examples from the Core Curriculum
-
-**Example 1: Simple Recall**
-```json
-{
-  "id": "git_system_grounding",
-  "number": 1,
-  "title": "System Grounding",
-  "philosophy": "Like Tai Chi, where you must feel the ground before moving, a programmer must understand their environment. 'Wu Wei' is achieved when your tools become extensions of your mind.",
-  "economics": "Infrastructure is the basis of all macro-economic stability. Before building goods, we build roads. Here, your terminal and shell are your economic infrastructure.",
-  "tech_concept": "The terminal. Git is our tool for interacting with the open-source global supply chain of ideas.",
-  "challenge": "Type the command to clone a git repository.",
-  "answer": "git clone",
-  "skill": "git",
-  "honor_base": 20
-}
-```
-
-**Example 2: Multiple Acceptable Answers**
-```json
-{
-  "id": "python_variables",
-  "number": 2,
-  "title": "Variables & Data Lineage",
-  "philosophy": "Genealogy teaches us that tracing lineage reveals identity. A variable is a named vessel; its lineage of data determines its behavior in the ecosystem.",
-  "economics": "Micro-economics dictates that resources are scarce. Variables allocate memory—our most precious digital resource. Good naming prevents systemic inflation.",
-  "tech_concept": "In Python, we assign values using the '=' operator. E.g., `water_supply = 100`.",
-  "challenge": "Write exactly this: assign the integer 42 to a variable named 'seed'.",
-  "answer": "seed = 42",
-  "skill": "python",
-  "honor_base": 15,
-  "hint": "Format: variable_name = value"
-}
-```
+The future browser client may add optional v2 extensions such as
+`schema_version`, Four-Stage scaffolding metadata, bilingual/i18n-ready strings,
+an optional Uta Hagen prompt toggle, and sponsor attribution credit. These are
+not part of the current v1 contract or required by the terminal client; do not
+rename or remove v1 keys when adding future metadata.
 
 ---
 
@@ -172,7 +161,8 @@ Optional but powerful. Hints appear after 3 failed attempts. They should:
 
 ## 🧪 Testing Your Mission Locally
 
-1. **Edit `missions.json`** — Add your mission object to the `"missions"` array.
+1. **Edit both mission files** — Add the record to `missions/missionNN.json`
+   and an identical record to the `"missions"` array in `missions/missions.json`.
 
 ### Shared Workstation Reminder
 
@@ -262,7 +252,7 @@ git checkout -b feature/pack-journalism
 
 ### Make Your Changes
 
-- Edit `missions.json` (or create `missions_[pack-name].json` for a full pack)
+- Edit the individual mission JSON and the canonical `missions/missions.json` index
 - Test locally
 - Update README if needed
 
@@ -335,7 +325,7 @@ Don't assume learners know much about your field. Explain why it matters:
 
 ### 4. **Avoid Gatekeeping**
 - Don't assume advanced knowledge
-- Provide context in `tech_concept`
+- Provide context in `techconcept`
 - Make hints genuinely helpful
 - Remember: your learner might be 14 or 74, from any background
 

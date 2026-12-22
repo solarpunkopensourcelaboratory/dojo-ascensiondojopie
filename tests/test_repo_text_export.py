@@ -24,6 +24,18 @@ class RepoTextExportTests(unittest.TestCase):
             self.assertNotIn(".git", content)
             self.assertNotIn("ignore me", content)
 
+    def test_repeated_refresh_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "README.md").write_text("hello world\n", encoding="utf-8")
+            output_path = root / "repo_bundle.txt"
+
+            repo_text_export.generate_repo_text_bundle(root, output_path)
+            first_content = output_path.read_bytes()
+            repo_text_export.generate_repo_text_bundle(root, output_path)
+
+            self.assertEqual(output_path.read_bytes(), first_content)
+
 
 if __name__ == "__main__":
     unittest.main()

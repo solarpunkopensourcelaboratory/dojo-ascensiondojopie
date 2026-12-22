@@ -1,3 +1,10 @@
+"""Deprecated prototype; use dojo_classroom.py as the canonical entry point.
+
+The upstream project removed dojo.py in commit 641ac4d. This archived copy is
+retained for historical reference and is not a supported executable.
+"""
+
+
 class Engine:
     def __init__(self, player):
         self.player = player

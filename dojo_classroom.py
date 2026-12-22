@@ -346,7 +346,23 @@ def view_journal(data):
 # ─────────────────────────────────────────────
 
 
-def run_code_challenge(prompt, validator_fn, hint=""):
+def validate_answer(user_input, answer, answertype="contains"):
+    """Match a submitted answer against a string or list of accepted strings."""
+    normalized_input = " ".join(user_input.casefold().split())
+    answers = answer if isinstance(answer, list) else [answer]
+    if not all(isinstance(item, str) for item in answers):
+        return False
+
+    for accepted in answers:
+        normalized_answer = " ".join(accepted.casefold().split())
+        if answertype == "exact" and normalized_input == normalized_answer:
+            return True
+        if answertype == "contains" and normalized_answer in normalized_input:
+            return True
+    return False
+
+
+def run_code_challenge(prompt, answer, answertype="contains", hint=""):
     """Generic code challenge runner"""
     challenge_box(prompt)
     if hint:
@@ -366,24 +382,21 @@ def run_code_challenge(prompt, validator_fn, hint=""):
             user_input = input(f"  {Fore.GREEN}>>> {Style.RESET_ALL}").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nReturning to menu...")
-            return False
+            return False, False
 
         if user_input.lower() == 'skip':
             print(f"  {Fore.YELLOW}Skipped. Revisit anytime.{Style.RESET_ALL}")
-            return False
+            return False, False
         if user_input.lower() == 'hint':
             hint_box(hint or "Think about what the challenge is asking.")
             continue
 
-        result = validator_fn(user_input)
+        result = validate_answer(user_input, answer, answertype)
         attempts += 1
 
-        if result is True:
+        if result:
             print(f"\n  {Fore.GREEN}{Style.BRIGHT}✓ CORRECT!{Style.RESET_ALL}")
-            if attempts == 1:
-                print(
-                    f"  {Fore.YELLOW}Bonus: First try! +5 honor{Style.RESET_ALL}")
-            return True
+            return True, attempts == 1
         else:
             print(
                 f"\n  {Fore.RED}✗ Not quite. "
@@ -404,11 +417,16 @@ def execute_mission(mission_data, player):
     title = mission_data["title"]
     philosophy = mission_data["philosophy"]
     economics = mission_data["economics"]
-    tech_concept = mission_data["techconcept"]
+    tech_concept = mission_data.get("lesson") or mission_data.get("techconcept", "")
     challenge = mission_data["challenge"]
     answer = mission_data["answer"]
     skill = mission_data["skill"]
-    honor_base = mission_data.get("honor_base", 20)
+    answertype = mission_data.get("answertype", "contains")
+    hint = mission_data.get("hint", "")
+    honor_base = mission_data.get(
+        "honorreward", mission_data.get("honor_base", 20)
+    )
+    first_try_bonus = mission_data.get("bonusfirsttry", 0)
 
     header(f"MISSION {num}: {title}", Fore.CYAN)
 
@@ -423,20 +441,24 @@ def execute_mission(mission_data, player):
 
     wait()
 
-    def validator(user_input):
-        if callable(answer):
-            return answer(user_input.lower())
-        return user_input.lower().strip() == answer.lower().strip()
-
-    won = run_code_challenge(
+    won, first_try = run_code_challenge(
         challenge,
-        validator,
-        hint="Pay careful attention to the question.")
+        answer,
+        answertype,
+        hint,
+    )
 
     if won:
-        player.completed.add(mid)
-        player.add_honor(honor_base, skill)
-        print(f"\n{Fore.CYAN}✓ Mission {num} Complete!{Style.RESET_ALL}")
+        if mid not in player.completed:
+            player.completed.add(mid)
+            honor_reward = honor_base + (first_try_bonus if first_try else 0)
+            player.add_honor(honor_reward, skill)
+            print(f"\n{Fore.CYAN}✓ Mission {num} Complete!{Style.RESET_ALL}")
+        else:
+            print(
+                f"\n{Fore.CYAN}✓ Mission {num} reviewed; no repeat honor awarded."
+                f"{Style.RESET_ALL}"
+            )
         journal_reflection(mid, title, player)
         return True
     else:
